@@ -131,7 +131,7 @@ r[k]={s:ST[v.s]?v.s:'',r:typeof v.r==='number'&&v.r>=0&&v.r<=10?v.r:null,n:Strin
 
 // Kurallar: yalnızca senaryolu live-action; anime ve Türk yapımı yok
 const ok=s=>s.type==='Scripted'&&!s.genres.includes('Anime')&&s.language!=='Turkish'&&(s.network||s.webChannel)?.country?.code!=='TR';
-const slim=s=>({id:s.id,n:s.name,y:+(s.premiered||'').slice(0,4)||0,e:+(s.ended||'').slice(0,4)||0,c:(s.network||s.webChannel)?.country?.code||'',l:s.language||'',g:s.genres,st:s.status,w:s.weight||0,x:s.rating?.average||0,i:s.image?.medium||''});
+const slim=s=>({id:s.id,n:s.name,y:+(s.premiered||'').slice(0,4)||0,e:+(s.ended||'').slice(0,4)||0,c:(s.network||s.webChannel)?.country?.code||'',l:s.language||'',g:s.genres,st:s.status,w:s.weight||0,x:s.rating?.average||0,i:(s.image?.medium||'').replace(/^http:/,'https:')});
 let slot=0;
 async function api(path,tries=3){const wait=Math.max(0,slot-Date.now());slot=Date.now()+wait+550;await new Promise(r=>setTimeout(r,wait));const r=await fetch(API+path);if(r.status===429&&tries){await new Promise(f=>setTimeout(f,5000));return api(path,tries-1)}if(r.status===404)return null;if(!r.ok)throw Error(r.status);return r.json()}
 
@@ -251,7 +251,7 @@ Spoiler verme.`;
 $('#aiOut').hidden=false;$('[data-act=aicopy]').textContent='Kopyala';return 1}
 // Doğrudan öneri: Supabase Edge Function → Gemini
 async function aiAsk(){const n=+$('#aiN').value,rk=n>=10?2:1,out=$('#aiRes'),btn=$('[data-act=aiask]'),pw=$('#aiPw').value.trim()||sessionStorage.getItem('makhaiPw')||'';if(!pw){$('#aiMsg').textContent='Doğrudan öneri için özel şifreyi gir.';$('#aiPw').focus();return}if(!sess){$('#aiMsg').textContent='Bu özellik için önce giriş yapmalısın (sağ üstte “Giriş yap”).';return}
-const was=$('#aiNotes').checked;$('#aiNotes').checked=false;const ok=aiMake();$('#aiNotes').checked=was;if(!ok)return;
+const was=$('#aiNotes').checked;$('#aiNotes').checked=false;const made=aiMake();$('#aiNotes').checked=was;if(!made)return;
 const full=$('#aiText').value,prompt=full.slice(0,full.indexOf('## Cevap biçimi'))+`## Cevap biçimi
 Yalnızca geçerli JSON döndür, başka hiçbir metin yazma:
 {"analiz":["4-5 kısa madde"],"oneriler":[{"ad":"özgün veya uluslararası ad (anime için İngilizce veya romaji ad)","tur":"dizi veya anime","yil":2019,"neden":"izlediğim hangi dizilere benzediği ve neden seveceğim","uyum":85,"risk":"sevmeyebileceğim yön"}],"riskli":[aynı alanlarla öğeler]}
