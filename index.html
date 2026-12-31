@@ -43,13 +43,10 @@ aside hr{width:calc(100% - 28px);border:0;border-top:1px solid var(--l);margin:1
 main{flex:1;padding-bottom:56px}.pad{padding-inline:var(--gut)}
 footer{padding:22px var(--gut);border-top:1px solid var(--l);font-size:14px;color:var(--m)}
 
-/* kapak: görselin ortasındaki karanlık boşluğa sıradaki bölüm oturur */
-.hero{position:relative;isolation:isolate;background:#0b0607;min-height:430px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
-.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0b060700 55%,#0b0607 97%),radial-gradient(ellipse 34% 62% at 50% 52%,#0b0607e0 45%,#0b060700),var(--art) 50% 16%/cover}
-.next{width:min(620px,92%);margin:28px auto 26px;display:grid;grid-template-columns:176px minmax(0,1fr);grid-template-rows:1fr auto;gap:18px 26px;align-items:end}.next>.po{grid-row:1/3}
-.next .po{box-shadow:0 18px 44px #000c,0 0 0 1px #ffffff26}
-.next .k{color:#ff9a9e;font-weight:700}.next h1{font-size:clamp(34px,4vw,50px);margin:4px 0 8px;overflow-wrap:break-word;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.next p{color:var(--ash)}.next .prog{margin:14px 0 6px}.next .acts{align-self:start;padding-bottom:6px}
+/* kapak: görselin ortasındaki karanlık boşluğa Makhai yazısı oturur */
+.hero{position:relative;isolation:isolate;background:#0b0607;min-height:270px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0b060700 55%,#0b0607 97%),radial-gradient(ellipse 34% 62% at 50% 52%,#0b0607e0 45%,#0b060700),var(--art) 50% 18%/cover}
+.hero h1{width:min(430px,74vw);margin:34px auto 14px}.hero h1 img{display:block;width:100%}
 .tot{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 36px;padding:0 var(--gut) 22px;color:var(--m)}.tot b{color:var(--t);font:600 26px/1 var(--disp);margin-right:7px;vertical-align:-1px}
 
 .ph{position:relative;isolation:isolate;padding:46px var(--gut) 22px;display:flex;flex-wrap:wrap;gap:14px 20px;align-items:flex-end;justify-content:space-between;min-height:176px;overflow:hidden}
@@ -149,8 +146,7 @@ textarea{width:100%;min-height:92px;background:var(--bg);resize:vertical;line-he
 .wrap{margin-left:0;padding-bottom:calc(66px + env(safe-area-inset-bottom))}aside{display:none}
 .top{padding-block:8px}.top .emb{display:block;min-height:0;padding:0;background:none;border:0}.emb img{height:40px;display:block}#who{padding-inline:12px}#who.in span,#who:not(.in) svg{display:none}
 .bot{position:fixed;inset:auto 0 0;z-index:3;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#0f0709;border-top:1px solid var(--l);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}.bot button{flex-direction:column;gap:3px;background:none;border:0;padding:4px 0;min-height:54px;font-size:13px;color:var(--m)}.bot .on{color:#fff}.bot .on svg{color:var(--glow)}
-.hero{min-height:0}.hero::before{background:linear-gradient(180deg,#0b060733,#0b060799 45%,#0b0607 92%),var(--art) 84% 0/auto 470px no-repeat}
-.next>.po{grid-row:1}.next{width:auto;margin:56px var(--gut) 20px;grid-template-columns:116px minmax(0,1fr);gap:16px;align-items:end}.next h1{font-size:34px}.next .acts{grid-column:1/-1;margin-top:0}.next .acts .go{flex:1}
+.hero{min-height:0}.hero h1{margin:26px auto 12px}.hero::before{background:linear-gradient(180deg,#0b060733,#0b060799 45%,#0b0607 92%),var(--art) 88% 0/auto 380px no-repeat}
 .tot{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
 .ask::before{background:linear-gradient(90deg,#0b0607e6 30%,#0b060780),var(--art) 100% 30%/auto 480px}.ph::before{background:linear-gradient(180deg,#0b060730,#0b0607a6 55%,#0b0607),var(--art) var(--at,100% 24%)/1100px auto}.ph{padding-top:34px;min-height:140px}.ph h1{font-size:44px}
 .rail{grid-auto-columns:132px;gap:12px}.rail.rank{grid-auto-columns:168px}.rank .card{padding-left:38px}.rank .no{font-size:98px}.arr{display:none}
@@ -380,7 +376,6 @@ let last={};try{last=JSON.parse(localStorage.getItem('makhaiLast'))||{}}catch{}
 function used(id){last[id]=Date.now();try{localStorage.setItem('makhaiLast',J(last))}catch{}}
 const isW=m=>m.s==='d'||m.s==='x'||m.r!=null,byLast=(a,b)=>(last[b.c.id]||0)-(last[a.c.id]||0);
 const poster=(c,src)=>`<span>${esc(c.n)}</span>${src||c.i?`<img loading="lazy" src="${esc(src||c.i)}" alt="" ${src&&c.i&&src!==c.i?`data-fb="${esc(c.i)}" onerror="if(this.dataset.fb){this.src=this.dataset.fb;delete this.dataset.fb}else this.remove()"`:'onerror="this.remove()"'}>`:''}`;
-const bigImg=c=>(c.i||'').replace('medium_portrait','original_untouched');
 const pct=p=>Math.min(100,p.k/p.t*100),bar=p=>`<div class="prog"><i style="width:${pct(p)}%"></i></div>`;
 const epn=(c,nx)=>isA(c.id)?`${nx[1]}. bölüm`:`S${nx[0]} B${nx[1]}`;
 const span=c=>{const x=cat.get(c.id)||c;return`${+x.y||'Tarih yok'}${+x.e&&+x.e!==+x.y?'–'+ +x.e:x.st==='Running'&&+x.y?'–':''}`};
@@ -403,12 +398,8 @@ let timer;function search(){clearTimeout(timer);timer=setTimeout(async()=>{shown
 const avg=a=>a.length?(a.reduce((s,m)=>s+m.r,0)/a.length).toFixed(1):'–';
 const sec=(id,t,body,extra='',cls='')=>`<section class="sec"><div class="sh1"><h2>${t}</h2>${extra}<button class="arr ghost" data-rail="${id}" data-dir="-1" aria-label="${t}: geri">${ic('left')}</button><button class="arr ghost" data-rail="${id}" data-dir="1" aria-label="${t}: ileri">${ic('right')}</button></div><div class="rail ${cls}" id="${id}">${body}</div></section>`;
 const ph=(t,p,at,extra='')=>`<div class="ph" style="--at:${at}"><div><h1>${t}</h1>${p?`<p>${p}</p>`:''}</div>${extra}</div>`;
-function heroHTML(all,top){const going=all.filter(m=>m.s==='w').sort(byLast),m=going.find(m=>m.p?.nx)||going[0],w=all.filter(m=>m.s==='p').sort(byLast)[0],D=Object.values(my).filter(m=>!isA(m.c.id));
-const c=m?.c||w?.c||top[Math.floor(Date.now()/864e5)%Math.min(5,top.length||1)],nx=m?.p?.nx;
-const a=m?[nx?'Sıradaki bölüm':'İzliyorsun',nx?epn(c,nx):m.p?'Güncelsin, yeni bölüm bekleniyor':'Kaldığın bölümü işaretle']:w?['Listende bekliyor',`${span(c)} · ${c.g.map(tur).join(', ')}`]:['Günün önerisi',c?`${span(c)} · ${c.g.map(tur).join(', ')}`:''];
-return`<section class="hero">${c?`<div class="next"><div class="po" data-id="${c.id}" style="cursor:pointer">${poster(c,bigImg(c)).replace('loading="lazy"','')}</div><div><div class="k">${a[0]}</div><h1>${esc(c.n)}</h1><p id="nxt" data-n="${nx?c.id:''}">${esc(a[1])}</p>${m?.p?`${bar(m.p)}<div class="m">${m.p.k} / ${m.p.t} bölüm</div>`:''}</div><div class="row acts">${nx?`<button class="go" data-next="${c.id}">${ic('check')}İzledim</button>`:m?'':w?`<button class="go" data-start="${c.id}">İzlemeye başla</button>`:my[c.id]?'':`<button class="go" data-plus="${c.id}">${ic('plus')}Listeme ekle</button>`}<button data-id="${c.id}">Ayrıntılar</button></div></div>`:`<div class="next"><div class="po sk"></div><div><h1>Diziler yükleniyor</h1><p>Katalog ilk açılışta indirilir, sonra bu cihazda kalır.</p></div></div>`}
-<div class="tot">${[[cat.size.toLocaleString('tr'),'dizi katalogda'],[D.filter(isW).length,'izlendi'],[avg(D.filter(m=>m.r!=null)),'ortalama puanın'],[D.length,'koleksiyonda']].map(([n,t])=>`<span><b>${n}</b>${t}</span>`).join('')}</div></section>`}
-async function heroEp(){const e=$('#nxt'),id=+e?.dataset.n;if(!id||isA(id))return;try{const nx=my[id]?.p?.nx,x=(await getEps(id)).find(x=>nx&&x.season===nx[0]&&x.number===nx[1]);if(x?.name&&$('#nxt')?.dataset.n==id)$('#nxt').textContent=`${epn({id},nx)} · ${x.name}`}catch{}}
+function heroHTML(){const D=Object.values(my).filter(m=>!isA(m.c.id));
+return`<section class="hero"><h1><img src="${$('.brand .wd').src}" alt="MakhaiTV"></h1><div class="tot">${[[cat.size.toLocaleString('tr'),'dizi katalogda'],[D.filter(isW).length,'izlendi'],[avg(D.filter(m=>m.r!=null)),'ortalama puanın'],[D.length,'koleksiyonda']].map(([n,t])=>`<span><b>${n}</b>${t}</span>`).join('')}</div></section>`}
 const contCard=m=>{const c=m.c,nx=m.p?.nx;return`<div class="ct" data-id="${c.id}" role="button" tabindex="0" aria-label="${esc(c.n)}"><div class="po">${poster(c)}</div><div><b>${esc(c.n)}</b>${m.p?`${bar(m.p)}<span class="m">${m.p.k} / ${m.p.t} bölüm</span>`:'<span class="m">Bölüm seçmek için aç</span>'}${nx?`<button data-next="${c.id}">${ic('check')}${epn(c,nx)} izledim</button>`:m.p?'<span class="m">Yeni bölüm bekleniyor</span>':''}</div></div>`};
 
 function render(){const M=$('main'),old={};document.querySelectorAll('.rail').forEach(r=>old[r.id]=r.scrollLeft);
@@ -417,10 +408,10 @@ const an=view==='anime',li=view==='coll'||view==='acoll',Q=$('#q'),qv=an?A.q:li?
 document.title=(NAV[view==='acoll'?'coll':view]?.[0]||'')+' · MakhaiTV';
 const a=Object.values(my).filter(m=>isA(m.c.id)===(view==='acoll'));
 if(view==='home'){const all=Object.values(my),top=[...cat.values()].sort((a,b)=>b.w-a.w||b.x-a.x),going=all.filter(m=>m.s==='w').sort(byLast),plan=all.filter(m=>m.s==='p').sort(byLast),best=top.filter(x=>!my[x.id]&&x.w>=85&&x.x>=8).sort((a,b)=>b.x-a.x).slice(0,18);
-M.innerHTML=heroHTML(all,top)+(going.length?`<section class="sec"><div class="sh1"><h2>İzlemeye devam et</h2><button class="ghost" data-act="going" aria-expanded="${!goingShut}">${goingShut?`Göster (${going.length})`:'Gizle'}</button></div>${goingShut?'':`<div class="cont">${going.map(contCard).join('')}</div>`}</section>`:'')
+M.innerHTML=heroHTML()+(going.length?`<section class="sec"><div class="sh1"><h2>İzlemeye devam et</h2><button class="ghost" data-act="going" aria-expanded="${!goingShut}">${goingShut?`Göster (${going.length})`:'Gizle'}</button></div>${goingShut?'':`<div class="cont">${going.map(contCard).join('')}</div>`}</section>`:'')
 +sec('r1','Popüler diziler',top.slice(0,10).map((c,i)=>card(c,String(i+1))).join('')||skel(8),'<button class="ghost" data-v="discover">Tümünü gör</button>','rank')
 +(plan.length?sec('r2','İzleyeceklerin',plan.slice(0,20).map(m=>card(m.c)).join('')):'')+(best.length?sec('r3','Yüksek puanlı, listende yok',best.map(card).join('')):'')
-+`<section class="ask"><h2>Bu akşam ne izlesen?</h2><p>Puanlarından ve yarım bıraktıklarından zevkini çıkarır, sana uyan dizi ve animeleri önerir.</p><button class="go" data-act="ai">Öneri al</button></section><div class="stat"><span id="msg">${esc(msg)}</span>${broke()}</div>`;heroEp()}
++`<section class="ask"><h2>Bu akşam ne izlesen?</h2><p>Puanlarından ve yarım bıraktıklarından zevkini çıkarır, sana uyan dizi ve animeleri önerir.</p><button class="go" data-act="ai">Öneri al</button></section><div class="stat"><span id="msg">${esc(msg)}</span>${broke()}</div>`}
 if(an){M.innerHTML=ph('Anime','Türüne, yılına ve biçimine göre AniList arşivi.','0% 34%',`<button data-v="acoll">${ic('coll')}Anime listem</button>`)+`<div class="chips">${chips(AG.map(g=>[g,tur(g)]),A.g)}</div><div class="tool ftog"><button data-act="filt">${ic('filter')}Filtreler</button></div><div class="fb"><select data-fa="y" aria-label="Yıl">${years(A.y,'Tüm yıllar')}</select><select data-fa="f" aria-label="Biçim">${opts([['tv','TV'],['film','Film'],['ova','OVA / ONA']],A.f,'Tüm biçimler')}</select><select data-fa="st" aria-label="Yayın durumu">${opts([['RELEASING','Devam ediyor'],['FINISHED','Sona erdi']],A.st,'Yayın durumu')}</select><select data-fa="sort" aria-label="Sıralama">${opts([['SCORE_DESC','Puana göre'],['START_DATE_DESC','En yeni'],['TITLE_ROMAJI','A’dan Z’ye']],A.sort,'Popüler')}</select><button data-act="reset">${ic('redo')}Sıfırla</button></div><div class="stat"><span id="amsg"></span></div><div class="grid pad" id="ares"></div><div id="amore" style="height:40px"></div>`;paintSel();
 if(AS.key===J(A)&&AS.items.length){$('#ares').innerHTML=AS.items.map(c=>card(c)).join('');$('#amsg').textContent=''}else loadAnime(true);ioA.observe($('#amore'))}
 if(view==='cal'){M.innerHTML=ph('Yayın takvimi','İzliyorum olarak işaretlediğin dizi ve animelerin yaklaşan bölümleri.','92% 16%',`<button data-act="calrefresh">${ic('redo')}Yenile</button>`)+`<div id="cal" class="pad">${calHTML()}</div>`;if(!cal.busy&&(!cal.rows||cal.sig!==calSig()||Date.now()-cal.at>6e5))loadCal()}
@@ -476,9 +467,8 @@ function set(c,k,v,redraw=true){const eps=det.get(c.id)?._embedded?.episodes;if(
 document.addEventListener('click',e=>{const d=e.target;if(d.tagName==='DIALOG'&&d.open){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});
 let noteT;
 document.addEventListener('click',e=>{const s=e.target.closest('[data-score]');if(s){if(cur&&+s.value!==my[cur.id]?.r)set(cur,'r',+s.value);return}
-const t=e.target.closest('[data-ak],[data-add],[data-plus],[data-start],[data-next],[data-ep],[data-sn],[data-upto],[data-zero],[data-rail],[data-chip],[data-lay],[data-v],[data-tab],[data-del],[data-k],[data-act],[data-id]');if(!t)return;const d=t.dataset;
+const t=e.target.closest('[data-ak],[data-add],[data-plus],[data-next],[data-ep],[data-sn],[data-upto],[data-zero],[data-rail],[data-chip],[data-lay],[data-v],[data-tab],[data-del],[data-k],[data-act],[data-id]');if(!t)return;const d=t.dataset;
 if('add'in d||'plus'in d){const id=+(d.add||d.plus),c=cat.get(id)||acat.get(id);if(!c)return;if(!my[id])set(c,'s','p');if('add'in d){t.textContent='Eklendi ✓';t.disabled=true}return}
-if('start'in d){set(my[d.start].c,'s','w');open(+d.start);return}
 if('rail'in d){const r=$('#'+d.rail);r.scrollBy({left:d.dir*r.clientWidth*.8,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return}
 if('chip'in d){if(view==='anime'){A.g=d.chip;loadAnime(true)}else{F.g=d.chip;shown=60;results()}document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b===t));return}
 if('lay'in d){C.list=d.lay==='1';return render()}
