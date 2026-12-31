@@ -323,7 +323,28 @@ Yalnızca geçerli JSON döndür, tek bir kod bloğu içinde olsun, başka hiçb
 {"analiz":["4-5 kısa madde"],"oneriler":[{"ad":"özgün veya uluslararası ad (anime için İngilizce veya romaji ad)","tur":"dizi veya anime","yil":2019,"neden":"izlediğim hangi dizilere benzediği ve neden seveceğim","uyum":85,"risk":"sevmeyebileceğim yön"}],"riskli":[aynı alanlarla öğeler],"yedek":[aynı alanlarla öğeler]}
 "oneriler" dizisinde tam ${a}, "riskli" dizisinde (riskli ama denemeye değer olanlar) tam ${b}, "yedek" dizisinde tam ${c} öğe olsun. Yedekler, beğenmediğim bir önerinin yerine geçecek; onları da aynı özenle seç. Bir yapım yalnızca bir kez geçsin.
 "ad" alanına TVmaze'de bulunabilecek adı yaz. Metinlerin içinde çift tırnak kullanma. Spoiler verme.`;
-function aiMake(){$('#aiMsg').textContent='';const src=$('#aiSrc').value,wA=$('#aiTA').checked,wD=$('#aiTD').checked||!wA,sel=[...document.querySelectorAll('[data-g]:checked')].map(x=>x.dataset.g),list=seen(src).filter(m=>!sel.length||m.c.g.some(g=>sel.includes(g))),notes=$('#aiNotes').checked,ids=new Set(list.map(m=>m.c.id));
+// Kopyalanan prompt düz yazı ister: sohbette rahat okunur, aiText aynı düzeni siteye çevirir
+const aiPlain=(a,b,c)=>`${FMT}
+Cevabı normal, okunaklı metin olarak yaz. JSON, kod bloğu veya tablo kullanma. Başlıkları ve satır düzenini aynen koru, çünkü cevabı bir siteye de yapıştıracağım:
+
+## Zevk analizin
+- (4-5 kısa madde)
+
+## Öneriler
+### 1. Ad (yıl)
+Dizi veya Anime · Uyum: %85
+Neden seveceksin: izlediğim hangi dizilere benzediğini adlarıyla yaz.
+Sevmeyebileceğin yön: dürüstçe yaz.
+
+## Riskli ama denemeye değer
+(aynı düzende)
+
+## Yedek öneriler
+(aynı düzende; beğenmediğim bir önerinin yerine geçecekler, onları da aynı özenle seç)
+
+"Öneriler" bölümünde tam ${a}, "Riskli ama denemeye değer" bölümünde tam ${b}, "Yedek öneriler" bölümünde tam ${c} yapım olsun. Bir yapım yalnızca bir kez geçsin.
+Adı özgün veya uluslararası hâliyle, TVmaze'de bulunabilecek biçimde yaz (anime için İngilizce veya romaji ad); parantez içinde yalnızca başlangıç yılı olsun. Spoiler verme.`;
+function aiMake(ask){$('#aiMsg').textContent='';const src=$('#aiSrc').value,wA=$('#aiTA').checked,wD=$('#aiTD').checked||!wA,sel=[...document.querySelectorAll('[data-g]:checked')].map(x=>x.dataset.g),list=seen(src).filter(m=>!sel.length||m.c.g.some(g=>sel.includes(g))),notes=$('#aiNotes').checked,ids=new Set(list.map(m=>m.c.id));
 const nm=m=>`${src==='b'?isA(m.c.id)?'[Anime] ':'[Dizi] ':''}${m.c.n}${m.c.y?` (${m.c.y})`:''}`,gn=m=>m.c.g.map(tur).join(', ');
 const drop=m=>m.s==='x'||m.s!=='w'&&m.s!=='d'&&m.p&&m.p.k<m.p.t,R=list.filter(m=>m.r!=null),by=(a,b)=>b.r-a.r;
 const L=(m,f)=>`- ${nm(m)}${m.r!=null?` — ${m.r}/10`:''} — ${gn(m)}${f?.(m)||''}${notes&&m.n?` — notum: ${m.n.replace(/\s+/g,' ')}`:''}`;
@@ -355,12 +376,25 @@ ${wA?wD?'- Dizi önerileri yalnızca yabancı live-action olsun (Türk dizisi ve
 - Yalnızca gerçekten var olan diziler öner. Emin olmadığın yıl, sezon sayısı veya konu bilgisini yazma; benzer adlı yapımları karıştırmamak için yılı belirt.
 - Sadece çok ünlü olduğu için öneri yapma. Her öneri analizine dayansın.
 
-${aiFmt(n-rk,rk,spareN(n))}`;
+${(ask?aiFmt:aiPlain)(n-rk,rk,spareN(n))}`;
 $('#aiOut').hidden=false;$('[data-act=aicopy]').textContent='Kopyala';return 1}
-// Cevabı okur: kod bloğu, kıvrık tırnak, fazladan virgül ve yarıda kesilmiş metin de kabul edilir
+// Düz yazı cevabı okur. Kopyalarken kaybolan #, ** ve sıra numaraları sorun olmaz
+function aiText(t){const r={analiz:[],oneriler:[],riskli:[],yedek:[]};let k='oneriler',x=null,f='';
+for(const raw of t.split(/\r?\n/)){const bul=/^\s*[-*•]\s/.test(raw),l=raw.replace(/\*\*|__|`/g,'').replace(/^[\s>#*•-]+/,'').trim();if(!l){if(x?.[f])f='';continue}
+const h=l.length<50&&!/[(:]./.test(l)&&(/^(\d+[.)]\s*)?zevk analiz/i.test(l)?'analiz':/^(\d+[.)]\s*)?riskli/i.test(l)?'riskli':/^(\d+[.)]\s*)?yedek/i.test(l)?'yedek':/^(\d+[.)]\s*)?[öÖ]neri/.test(l)?'oneriler':'');if(h){k=h;x=null;f='';continue}
+if(k==='analiz'){if(bul||!/^\d+[.)]\s.+\(\d{4}/.test(l)){r.analiz.push(l);continue}k='oneriler'}
+const lab=l.match(/^(neden[^:]{0,20}|sevmeyebilece[^:]{0,20}|risk|uyum)\s*:\s*(.*)$/i),m=!lab&&l.match(/^(?:\d+[.)]\s*)?(.{1,90}?)\s*\(((?:19|20)\d{2})[^)]{0,12}\)\s*(?:$|[—–·:|-]\s*(.*)$)/);
+if(m){x={ad:m[1].replace(/^[*_"“]+|[*_"”]+$/g,''),yil:+m[2],tur:'dizi',neden:'',risk:''};r[k].push(x);f='';if(/anime/i.test(m[3]))x.tur='anime';const u=m[3]?.match(/%\s*(\d+)|(\d+)\s*%/);if(u)x.uyum=+(u[1]||u[2]);continue}
+if(!x)continue;const u=l.match(/uyum\D{0,4}(\d+)/i);
+if(u&&(!lab||/^uyum/i.test(l))&&l.length<120){x.uyum=+u[1];if(/anime/i.test(l))x.tur='anime';f='';continue}
+if(lab){f=/^neden/i.test(l)?'neden':'risk';x[f]=lab[2]}else if(/^(dizi|anime)\b/i.test(l)&&l.length<120&&!x.neden){if(/^anime/i.test(l))x.tur='anime'}else if(f)x[f]+=(x[f]?' ':'')+l}
+// Nedeni yazılmamış satır öneri değildir (ör. giriş cümlesinde geçen bir dizi)
+for(const q of['oneriler','riskli','yedek'])r[q]=r[q].filter(y=>y.neden);return r}
+// Cevabı okur: düz yazı, kıvrık tırnak, fazladan virgül ve yarıda kesilmiş metin de kabul edilir
 function aiParse(t){t=String(t??'');const alt=[t,t.replace(/[“”„]/g,'"')].flatMap(x=>[x,x.replace(/,\s*([\]}])/g,'$1')]),js=x=>{try{return JSON.parse(x)}catch{}},cut=(x,a,b)=>x.slice(x.indexOf(a),x.lastIndexOf(b)+1);
 let o;for(const x of alt){o=js(cut(x,'{','}'))||js(cut(x,'[',']'));if(o)break}if(Array.isArray(o))o={oneriler:o};
 if(!o?.oneriler&&!o?.riskli&&!o?.yedek)for(const x of alt){const p={};x.split(/"(?=(?:analiz|oneriler|riskli|yedek)"\s*:)/).slice(1).forEach(q=>{const k=q.slice(0,q.indexOf('"'));p[k]=k==='analiz'?js(cut(q,'[',']')):(q.match(/\{[^{}]*\}/g)||[]).map(js)});if([p.oneriler,p.riskli,p.yedek].some(l=>l?.some(Boolean))){o=p;break}}
+if(![o?.oneriler,o?.riskli,o?.yedek].some(a=>Array.isArray(a)&&a.length))o=aiText(t);
 const l=k=>(Array.isArray(o?.[k])?o[k]:[]).filter(x=>x&&typeof x.ad==='string'&&x.ad.trim()).map(x=>({...x,ad:x.ad.trim(),tur:/anime/i.test(x.tur)?'anime':'dizi'}));
 const r={analiz:(Array.isArray(o?.analiz)?o.analiz:[]).filter(x=>typeof x==='string'),oneriler:l('oneriler'),riskli:l('riskli'),yedek:l('yedek')};return r.oneriler.length+r.riskli.length+r.yedek.length?r:null}
 // Ekrandaki öneriler. Kaydedilmez: "Değiştir" ile giden yapım sonraki isteklerde yine önerilebilir
@@ -390,7 +424,7 @@ if(r.status===403){sessionStorage.removeItem('makhaiPw');throw Error('Özel şif
 sessionStorage.setItem('makhaiPw',pw);const o=aiParse(d.text);if(!o)throw Error('Yapay zekâdan okunabilir bir cevap gelmedi, tekrar dene.');return o}
 const aiErr=e=>e instanceof TypeError?'Sunucuya ulaşılamadı. Fonksiyon kurulmamış olabilir.':e.message;
 async function aiAsk(){const n=+$('#aiN').value,btn=$('[data-act=aiask]'),pw=$('#aiPw').value.trim()||sessionStorage.getItem('makhaiPw')||'';if(!pw){$('#aiMsg').textContent='Doğrudan öneri için özel şifreyi gir.';$('#aiPw').focus();return}if(!sess){$('#aiMsg').textContent='Bu özellik için önce giriş yapmalısın (sağ üstte “Giriş yap”).';return}
-const was=$('#aiNotes').checked;$('#aiNotes').checked=false;const made=aiMake();$('#aiNotes').checked=was;if(!made)return;
+const was=$('#aiNotes').checked;$('#aiNotes').checked=false;const made=aiMake(true);$('#aiNotes').checked=was;if(!made)return;
 const prompt=$('#aiText').value,run=R_={};$('#aiOut').hidden=true;aiView('Yapay zekâ düşünüyor, bu 10-30 saniye sürebilir…');btn.disabled=true;
 try{const o=await aiFetch(prompt,pw);btn.disabled=false;if(R_===run)await aiShow(o,true,prompt,n)}
 catch(e){if(R_===run)$('#aiRes').innerHTML=`<p role="alert">${esc(aiErr(e))}</p>`}btn.disabled=false}
