@@ -268,13 +268,15 @@ if(AS.key===key){AS.busy=false;if(!AS.fail&&AS.next&&view==='anime'&&near('#amor
 async function animeDetail(id){const m=(await alq('query($i:Int){Media(id:$i){description bannerImage coverImage{extraLarge} title{romaji native} endDate{year} siteUrl episodes nextAiringEpisode{episode}}}',{i:id-1e9})).Media;return{anime:1,summary:m.description,image:{original:m.coverImage.extraLarge},ended:m.endDate.year?String(m.endDate.year):'',officialSite:m.siteUrl,banner:m.bannerImage,orig:[m.title.romaji,m.title.native].filter(Boolean).join(' / '),aired:m.nextAiringEpisode?m.nextAiringEpisode.episode-1:m.episodes||0}}
 // Durum seçilince bölümlere kaydırılır; guide = yönlendirmesi açık olan yapım
 let guide=null;
-const tip=(c,m,full)=>guide?.id===c.id?`<p class="tip">${ic('check')}<span>${full&&m.s==='d'?`Bütün bölümleri izlendi saydım. Eksik kaldıysa ${isA(c.id)?'sayıyı buradan düzelt':'son izlediğin bölüme dokun'}.`:isA(c.id)?'Kaç bölüm izledin? Buradan işaretle.':'Hangi bölümleri izledin? Son izlediğine dokun, öncekiler de işaretlenir.'}</span></p>`:'';
+const tip=(c,m,full)=>guide?.id===c.id?`<p class="tip">${ic('check')}<span>${full&&m.s==='d'?`Bütün bölümleri izlendi saydım. Eksik kaldıysa ${isA(c.id)?'sayıyı buradan düzelt':'son izlediğin bölüme dokun'}.`:isA(c.id)?'Kaç bölüm izledin? Buradan işaretle.':'Hangi bölümleri izledin? Son izlediğine dokun, öncekiler de işaretlenir.'}${m.s==='x'?` ${HALF-1} veya daha az bölüm kaldıysa İzliyorum sayılır.`:''}</span></p>`:'';
 function showEps(){const c=cur,e=c&&det.get(c.id);if(!guide||!c||guide.id!==c.id)return;if(!e){guide.wait=true;return}guide.wait=false;const m=my[c.id];if(!isA(c.id)){const l=aired(cat.get(c.id)||c,e._embedded.episodes);if(!l.length)return;openS=m?.s==='d'?l[l.length-1].season:m?.p?.nx?.[0]??m?.p?.s??l[0].season}redet();
 const D=$('#det'),b=$('#eps');if(b)D.scrollTo({top:D.scrollTop+b.getBoundingClientRect().top-D.getBoundingClientRect().top-8,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+// Yayınlanmış bu kadar veya daha çok bölüm kaldıysa yapım "Yarım bıraktım", daha azsa "İzliyorum" sayılır
+const HALF=4;
 function atrack(c,m,s){const t=s?.aired||c.t||0,k=m.p?.k||0;return`<div class="mine" id="eps"><h3>Bölümler</h3>${tip(c,m,t&&k===t)}<div class="row"><span class="m">${k}${t?` / ${t}`:''} bölüm izlendi</span>${k?'<button data-ak="0" class="mini ghost">Sıfırla</button>':''}</div>${t?`<div class="prog" style="margin:8px 0 14px"><i style="width:${Math.min(100,k/t*100)}%"></i></div>`:''}<div class="row"><button data-ak="-1" aria-label="Bir bölüm geri">−</button><input type="number" min="0" ${t?`max="${t}"`:''} value="${k}" data-akn="n" aria-label="İzlenen bölüm" style="width:86px"><button data-ak="1" aria-label="Bir bölüm ileri">+</button>${t&&k<t?'<button data-ak="all">Hepsini izledim</button>':''}</div>${t>1?`<input class="rng" type="range" min="0" max="${t}" value="${k}" data-akn="r" aria-label="İzlenen bölüm">`:''}</div>`}
-function progressA(c,k,quiet){const t=det.get(c.id)?.aired||c.t||0;k=Math.max(0,Math.min(+k||0,t||99999));const m=my[c.id]||={s:'',r:null,n:'',c},before=J([m.p,m.s]);
-if(k){const rem=t?t-k:1;m.p={s:1,e:k,k,t:t||k,nx:!t||k<t?[1,k+1]:null};if(!quiet||m.s==='w'&&m.w!==t)m.s=t&&rem===0?(c.st==='Ended'?'d':'w'):m.s==='x'&&guide?.id===c.id?'x':rem<=1||m.s==='w'&&m.w===t?'w':'x'}else{delete m.p;if(m.s==='w'||m.s==='d')m.s='p'}
-if(J([m.p,m.s])===before)return;save(quiet?'':k?`${k}. bölüme kadar izlendi${m.s==='x'?', Yarım bıraktım olarak işaretlendi':''}`:'İlerleme sıfırlandı');if(!quiet)used(c.id);touch(c.id)}
+function progressA(c,k,quiet){const t=det.get(c.id)?.aired||c.t||0;k=Math.max(0,Math.min(+k||0,t||99999));const m=my[c.id]||={s:'',r:null,n:'',c},before=J([m.p,m.s]),was=m.s;
+if(k){const rem=t?t-k:1;m.p={s:1,e:k,k,t:t||k,nx:!t||k<t?[1,k+1]:null};if(!quiet||m.s==='w'&&m.w!==t)m.s=t&&rem===0?(c.st==='Ended'?'d':'w'):rem<HALF||m.s==='w'&&m.w===t?'w':'x'}else{delete m.p;if(m.s==='w'||m.s==='d')m.s='p'}
+if(J([m.p,m.s])===before)return;save(quiet?'':k?`${k}. bölüme kadar izlendi${m.s==='x'?', Yarım bıraktım olarak işaretlendi':m.s==='w'&&was==='x'?', İzliyorum olarak işaretlendi':''}`:'İlerleme sıfırlandı');if(!quiet)used(c.id);touch(c.id)}
 async function pickA(x){try{const y=+x.yil||0,l=(await alq(`query($q:String){Page(perPage:5){media(type:ANIME,isAdult:false,search:$q){${FLD}}}}`,{q:x.ad})).Page.media,f=l.find(z=>y&&Math.abs((z.startDate?.year||0)-y)<=1)||l[0];if(f){const c=aslim(f);acat.set(c.id,c);return c}}catch{}}
 // Bölüm takibi: p = son izlenen bölüm (s,e), izlenen (k), yayınlanan (t), sıradaki (nx)
 const epc=new Map();let openS=null;
@@ -282,9 +284,9 @@ const cleanP=p=>p&&+p.k>0?{p:{s:+p.s,e:+p.e,k:+p.k,t:+p.t||+p.k,nx:Array.isArray
 async function getEps(id){if(det.has(id))return det.get(id)._embedded.episodes;if(!epc.has(id))epc.set(id,await api(`/shows/${id}/episodes`)||[]);return epc.get(id)}
 function aired(c,eps){const now=new Date().toLocaleDateString('sv');return eps.filter(x=>x.number!=null&&(x.airdate?x.airdate<=now:c.st==='Ended'))}
 const done=(p,l)=>p?l.filter(x=>x.season<p.s||x.season===p.s&&x.number<=p.e).length:0;
-function progress(c,eps,k,quiet){const l=aired(c,eps);k=Math.max(0,Math.min(k,l.length));const m=my[c.id]||={s:'',r:null,n:'',c},before=J([m.p,m.s]),last=l[k-1],nx=l[k];
-if(k){m.p={s:last.season,e:last.number,k,t:l.length,nx:nx?[nx.season,nx.number]:null};const rem=l.length-k;if(!quiet||m.s==='w'&&m.w!==l.length)m.s=rem===0?(c.st==='Ended'?'d':'w'):m.s==='x'&&guide?.id===c.id?'x':rem===1||m.s==='w'&&m.w===l.length?'w':'x'}else{delete m.p;if(m.s==='w'||m.s==='d')m.s='p'}
-if(J([m.p,m.s])===before)return;save(quiet?'':m.s==='x'?`S${last.season} B${last.number} dahil izlendi, Yarım bıraktım olarak işaretlendi`:k===l.length?(c.st==='Ended'?'Diziyi bitirdin, puanını ver':'Güncelsin'):k?`S${last.season} B${last.number} dahil izlendi`:'İlerleme sıfırlandı');
+function progress(c,eps,k,quiet){const l=aired(c,eps);k=Math.max(0,Math.min(k,l.length));const m=my[c.id]||={s:'',r:null,n:'',c},before=J([m.p,m.s]),was=m.s,last=l[k-1],nx=l[k];
+if(k){m.p={s:last.season,e:last.number,k,t:l.length,nx:nx?[nx.season,nx.number]:null};const rem=l.length-k;if(!quiet||m.s==='w'&&m.w!==l.length)m.s=rem===0?(c.st==='Ended'?'d':'w'):rem<HALF||m.s==='w'&&m.w===l.length?'w':'x'}else{delete m.p;if(m.s==='w'||m.s==='d')m.s='p'}
+if(J([m.p,m.s])===before)return;save(quiet?'':m.s==='x'?`S${last.season} B${last.number} dahil izlendi, Yarım bıraktım olarak işaretlendi`:k===l.length?(c.st==='Ended'?'Diziyi bitirdin, puanını ver':'Güncelsin'):k?`S${last.season} B${last.number} dahil izlendi${m.s==='w'&&was==='x'?', İzliyorum olarak işaretlendi':''}`:'İlerleme sıfırlandı');
 if(!quiet)used(c.id);touch(c.id)}
 function tracking(c,m,e){if(!e)return'<div class="mine"><div class="m">Bölümler yükleniyor…</div></div>';const l=aired(c,e.episodes);if(!l.length)return'';
 const k=done(m.p,l),seasons=[...new Set(l.map(x=>x.season))];
@@ -295,7 +297,7 @@ const e=det.get(cur.id)._embedded,x=cat.get(cur.id)||cur,k=done(my[cur.id]?.p,ai
 if(d.sn){openS=openS===+d.sn?null:+d.sn;redet()}
 else if(d.upto)progress(x,e.episodes,+d.upto);else if('zero'in d)progress(x,e.episodes,0);else progress(x,e.episodes,+d.ep+1===k?+d.ep:+d.ep+1)}
 // Takip edilen ve güncel durumdaki dizilerde yeni bölüm var mı bak
-async function checkNew(){let ch=0;for(const m of Object.values(my))if(m.s==='w'&&m.p&&m.p.t-m.p.k>1&&m.w!==m.p.t){m.s='x';ch++}
+async function checkNew(){let ch=0;for(const m of Object.values(my))if(m.s==='w'&&m.p&&m.p.t-m.p.k>=HALF&&m.w!==m.p.t){m.s='x';ch++}
 if(ch){save('Geride kalan diziler Yarım Bıraktıklarım’a taşındı');render()}
 for(const m of Object.values(my).filter(m=>m.s==='w'&&m.p&&!isA(m.c.id)&&(cat.get(m.c.id)||m.c).st!=='Ended'))try{const x=cat.get(m.c.id)||m.c,eps=await getEps(x.id);progress(x,eps,done(m.p,aired(x,eps)),true)}catch{}
 const ids=Object.values(my).filter(m=>m.s==='w'&&m.p&&isA(m.c.id)&&m.c.st!=='Ended').map(m=>m.c.id-1e9).slice(0,50);
