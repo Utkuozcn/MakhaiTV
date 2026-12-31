@@ -305,11 +305,12 @@ if(ids.length)try{const d=await alq('query($i:[Int]){Page(perPage:50){media(id_i
 // Yapay zekâ için öneri promptu
 const seen=src=>Object.values(my).filter(m=>(['d','w','x'].includes(m.s)||m.r!=null)&&(!src||src==='b'||(src==='a')===isA(m.c.id)));
 function aiBox(){const gs=[...new Set(seen().flatMap(m=>m.c.g))].sort((a,b)=>tur(a).localeCompare(tur(b),'tr')),d=$('#ai');
-d.innerHTML=seen().length?`<div class="sbox"><div id="aiForm"><h2>Sana göre öneri</h2><p class="m" style="margin-top:8px">Öneriler verdiğin puanlara göre hazırlanır. Yarım bıraktıkların nötr sayılır ve yeniden önerilmez.</p>
+d.innerHTML=seen().length?`<div class="sbox"><div id="aiForm"><h2>Sana göre öneri</h2><p class="m" style="margin-top:8px">Öneriler verdiğin puanlara göre hazırlanır. Yarım bıraktıkların sen istemedikçe nötr sayılır ve yeniden önerilmez. Listen uzunsa zevkini en iyi anlatan yapımlar seçilir, kalanlar yalnızca tekrar önerilmesin diye eklenir.</p>
 <fieldset><legend>Ne önerilsin?</legend><div class="pk"><label><input type="checkbox" id="aiTD" checked>Dizi</label><label><input type="checkbox" id="aiTA">Anime</label></div></fieldset>
 <fieldset><legend>Hangi türlerden?</legend><div class="pk"><label><input type="checkbox" data-all="1" checked>Hepsi</label>${gs.map(g=>`<label><input type="checkbox" data-g="${esc(g)}">${esc(tur(g))}</label>`).join('')}</div></fieldset>
 <fieldset><div class="two"><label>Zevk kaynağı<select id="aiSrc"><option value="d">Dizilerim</option><option value="a">Animelerim</option><option value="b">İkisi birden</option></select></label><label>Kaç öneri?<select id="aiN"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label><label>Tarz<select id="aiS"><option value="g">Güvenli</option><option value="d" selected>Dengeli</option><option value="k">Keşif</option></select></label></div></fieldset>
-<fieldset><legend>Eklemek istediklerin</legend><input id="aiDis" aria-label="Sevmediğim şeyler" placeholder="Sevmediklerin (örn. çok yavaş tempo)"><input id="aiExtra" aria-label="Ek isteğim" placeholder="Ek isteğin (örn. bitmiş diziler olsun)"><input id="aiPw" type="password" aria-label="Özel şifre" placeholder="Özel şifre (doğrudan öneri için)" autocomplete="off"><label class="ck1"><input type="checkbox" id="aiNotes" checked>Kopyalanan metne notlarımı da ekle</label></fieldset>
+<fieldset><legend>Şu an ne istersin? <span class="m" style="font-weight:400">İsteğe bağlı</span></legend><div class="two"><label>Ruh hâli<select id="aiMood"><option value="">Fark etmez</option><option>Hafif ve eğlenceli</option><option>Romantik ve sıcak</option><option>Karanlık ve gerilimli</option><option>Fantastik ve maceralı</option><option>Duygusal ve derin</option></select></label><label>Uzunluk<select id="aiLen"><option value="">Fark etmez</option><option value="k">Kısa (1-2 sezon)</option><option value="b">Bitmiş</option><option value="kb">Kısa ve bitmiş</option></select></label><label>Bilinirlik<select id="aiFame"><option value="">Fark etmez</option><option value="b">Bilinenler</option><option value="g">Gizli kalmışlar</option></select></label></div></fieldset>
+<fieldset><legend>Eklemek istediklerin</legend><input id="aiDis" aria-label="Sevmediğim şeyler" placeholder="Sevmediklerin (örn. çok yavaş tempo)"><input id="aiExtra" aria-label="Ek isteğim" placeholder="Ek isteğin (örn. bitmiş diziler olsun)"><input id="aiPw" type="password" aria-label="Özel şifre" placeholder="Özel şifre (doğrudan öneri için)" autocomplete="off"><label class="ck1"><input type="checkbox" id="aiNotes" checked>Kopyalanan metne notlarımı da ekle</label><label class="ck1"><input type="checkbox" id="aiClue">Yarım bıraktıklarımdan ipucu çıkar (tahmine dayanır)</label></fieldset>
 <p class="m" style="font-size:14px">Doğrudan öneride listen, puanların ve buraya yazdıkların Google Gemini’ye gönderilir. Kişisel notların gönderilmez.</p><p id="aiMsg" role="alert"></p><div class="row"><button class="go" data-act="aiask">Doğrudan öneri al</button><button data-act="aimake">Promptu oluştur</button><button class="ghost" data-act="aix">Kapat</button></div><div id="aiOut" hidden style="margin-top:18px"><textarea id="aiText" rows="12" aria-label="Oluşturulan prompt"></textarea><button data-act="aicopy">Kopyala</button></div>
 <fieldset><legend>Başka bir yapay zekânın cevabı</legend><p class="m" style="font-size:14px;margin-bottom:10px">“Promptu oluştur” ile çıkan metni ChatGPT’ye veya Gemini’ye ver, gelen cevabın tamamını buraya yapıştır. Günlük öneri hakkını kullanmaz.</p><textarea id="aiPaste" rows="4" aria-label="Yapay zekânın cevabı" placeholder="Cevabı buraya yapıştır"></textarea><button data-act="aipaste">Önerileri göster</button><p id="aiPMsg" role="alert"></p></fieldset><div id="aiNo"></div></div><div id="aiView" hidden><div class="row" style="margin-bottom:18px"><h2 style="margin-right:auto">Önerilerin</h2><button data-act="aiback">Ayarlara dön</button><button class="ghost" data-act="aix">Kapat</button></div><div id="aiRes"></div></div></div>`:'<div class="sbox"><h2>Önce zevkini tanıyalım</h2><p class="m" style="margin:10px 0 18px">İzlediğin birkaç diziyi işaretleyip puanla. Öneriler onlara göre hazırlanır.</p><button data-act="aix">Kapat</button></div>';noList();d.showModal()}
 // "İlgilenmiyorum" listesi yalnızca bu tarayıcıda durur: {anahtar: ad}
@@ -320,81 +321,89 @@ function noList(){const e=$('#aiNo');if(!e)return;const l=Object.entries(noGet()
 const FMT='## Cevap biçimi',spareN=n=>n>=15?8:5;
 const aiFmt=(a,b,c)=>`${FMT}
 Yalnızca geçerli JSON döndür, tek bir kod bloğu içinde olsun, başka hiçbir metin yazma:
-{"analiz":["4-5 kısa madde"],"oneriler":[{"ad":"özgün veya uluslararası ad (anime için İngilizce veya romaji ad)","tur":"dizi veya anime","yil":2019,"neden":"izlediğim hangi dizilere benzediği ve neden seveceğim","uyum":85,"risk":"sevmeyebileceğim yön"}],"riskli":[aynı alanlarla öğeler],"yedek":[aynı alanlarla öğeler]}
+{"analiz":["4-5 kısa madde"],"oneriler":[{"ad":"özgün veya uluslararası ad (anime için İngilizce veya romaji ad)","tur":"dizi veya anime","yil":2019,"neden":"çok sevdiğim hangi yapımlarla hangi somut yönden bağlantılı olduğu","uyum":85,"risk":"sevmeyebileceğim yön"}],"riskli":[aynı alanlarla öğeler],"yedek":[aynı alanlarla öğeler]}
 "oneriler" dizisinde tam ${a}, "riskli" dizisinde (riskli ama denemeye değer olanlar) tam ${b}, "yedek" dizisinde tam ${c} öğe olsun. Yedekler, beğenmediğim bir önerinin yerine geçecek; onları da aynı özenle seç. Bir yapım yalnızca bir kez geçsin.
 "ad" alanına TVmaze'de bulunabilecek adı yaz. Metinlerin içinde çift tırnak kullanma. Spoiler verme.`;
-// Kopyalanan prompt düz yazı ister: sohbette rahat okunur, aiText aynı düzeni siteye çevirir
+// Kopyalanan prompt sohbette posterli kart ister, aiText cevabın metnini siteye çevirir
 const aiPlain=(a,b,c)=>`${FMT}
-Cevabı normal, okunaklı metin olarak yaz. JSON, kod bloğu veya tablo kullanma. Başlıkları ve satır düzenini aynen koru, çünkü cevabı bir siteye de yapıştıracağım:
+1. Zevk analizi: 4-5 madde.
+2. "Öneriler" başlığıyla ${a} öneri. Her biri için: **Ad (yıl)** — dizi/anime, tür, ülke, sezon veya bölüm sayısı, durumu. Neden seveceğim: çok sevdiğim hangi yapımlarla hangi somut yönden bağlantılı olduğunu adlarıyla yaz. Uyum: %. Sevmeyebileceğim yön: dürüstçe yaz.
+3. "Riskli ama denemeye değer" başlığıyla ${b} öneri, aynı bilgilerle.
+4. "Yedek öneriler" başlığıyla ${c} öneri, aynı bilgilerle. Beğenmediğim bir önerinin yerine geçecekler, aynı özenle seç.
 
-## Zevk analizin
-- (4-5 kısa madde)
-
-## Öneriler
-### 1. Ad (yıl)
-Dizi veya Anime · Uyum: %85
-Neden seveceksin: izlediğim hangi dizilere benzediğini adlarıyla yaz.
-Sevmeyebileceğin yön: dürüstçe yaz.
-
-## Riskli ama denemeye değer
-(aynı düzende)
-
-## Yedek öneriler
-(aynı düzende; beğenmediğim bir önerinin yerine geçecekler, onları da aynı özenle seç)
-
-"Öneriler" bölümünde tam ${a}, "Riskli ama denemeye değer" bölümünde tam ${b}, "Yedek öneriler" bölümünde tam ${c} yapım olsun. Bir yapım yalnızca bir kez geçsin.
-Adı özgün veya uluslararası hâliyle, TVmaze'de bulunabilecek biçimde yaz (anime için İngilizce veya romaji ad); parantez içinde yalnızca başlangıç yılı olsun. Spoiler verme.`;
-function aiMake(ask){$('#aiMsg').textContent='';const src=$('#aiSrc').value,wA=$('#aiTA').checked,wD=$('#aiTD').checked||!wA,sel=[...document.querySelectorAll('[data-g]:checked')].map(x=>x.dataset.g),list=seen(src).filter(m=>!sel.length||m.c.g.some(g=>sel.includes(g))),notes=$('#aiNotes').checked,ids=new Set(list.map(m=>m.c.id));
+## Görünüm
+- Her öneriyi posteriyle birlikte ayrı bir kart olarak göster. Posterleri bulmak için web veya görsel aramanı kullan.
+- Görsel gösteremiyorsan her öneriyi kendi başlığı altında ayrı bir bölüm yap.
+- Görsel adresi uydurma; posterini bulamadığın öneriyi görselsiz yaz.
+- Adı, yılı ve açıklamaları görselin içinde bırakma, kartın yanında metin olarak da yaz.
+- Adı özgün veya uluslararası hâliyle yaz (anime için İngilizce veya romaji ad). Bir yapım yalnızca bir kez geçsin.
+Spoiler verme.`;
+// Uzun listede yapay zekâ boğulmasın: puanı yüksek (uçta) olanlardan, tür ve dönem tekrarını azaltarak seç; notu olanlar öncelikli
+function taste(list,n,val){const left=[...list],out=[],G={},D={},dec=m=>Math.floor((m.c.y||0)/10);while(left.length&&out.length<n){let bi=0,bv=-1/0;left.forEach((m,i)=>{const g=m.c.g,v=val(m)+(m.n?.6:0)-.12*g.reduce((t,x)=>t+(G[x]||0),0)/(g.length||1)-.08*(D[dec(m)]||0);if(v>bv){bv=v;bi=i}});const m=left.splice(bi,1)[0];out.push(m);m.c.g.forEach(x=>G[x]=(G[x]||0)+1);D[dec(m)]=(D[dec(m)]||0)+1}return out}
+// "Sevdim" sınırı kişinin kendi puanlarına göre; 10'dan az puan varsa sabit sınırlar
+function limits(R){if(R.length<10)return{hi:8,lo:5.5};const a=R.reduce((t,m)=>t+m.r,0)/R.length,sd=Math.sqrt(R.reduce((t,m)=>t+(m.r-a)**2,0)/R.length),half=(x,f)=>f(x*2)/2;return{own:1,hi:Math.max(6,Math.min(half(a+.4*sd,Math.ceil),Math.max(...R.map(m=>m.r)))),lo:Math.min(8.5,half(a-Math.max(.5,.75*sd),Math.floor))}}
+function aiMake(ask){$('#aiMsg').textContent='';const src=$('#aiSrc').value,wA=$('#aiTA').checked,wD=$('#aiTD').checked||!wA,sel=[...document.querySelectorAll('[data-g]:checked')].map(x=>x.dataset.g),list=seen(src).filter(m=>!sel.length||m.c.g.some(g=>sel.includes(g))),notes=$('#aiNotes').checked;
 const nm=m=>`${src==='b'?isA(m.c.id)?'[Anime] ':'[Dizi] ':''}${m.c.n}${m.c.y?` (${m.c.y})`:''}`,gn=m=>m.c.g.map(tur).join(', ');
 const drop=m=>m.s==='x'||m.s!=='w'&&m.s!=='d'&&m.p&&m.p.k<m.p.t,R=list.filter(m=>m.r!=null),by=(a,b)=>b.r-a.r;
-const L=(m,f)=>`- ${nm(m)}${m.r!=null?` — ${m.r}/10`:''} — ${gn(m)}${f?.(m)||''}${notes&&m.n?` — notum: ${m.n.replace(/\s+/g,' ')}`:''}`;
+const L=(m,f)=>`- ${nm(m)}${m.r!=null?` — ${m.r}/10`:''} — ${gn(m)}${f?.(m)||''}${notes&&m.n?` — notum: ${m.n.replace(/\s+/g,' ').slice(0,300)}`:''}`;
 const G=(t,a,f)=>a.length?`\n## ${t}\n${a.map(m=>L(m,f)).join('\n')}\n`:'';
 const agg=f=>{const o={};R.forEach(m=>[f(m)].flat().forEach(k=>{if(k){(o[k]||=[0,0]);o[k][0]+=m.r;o[k][1]++}}));return Object.entries(o).map(([k,[t,n]])=>[k,t/n,n]).sort((a,b)=>b[1]-a[1])};
 const fm=a=>a.map(([k,v,n])=>`${k} (ort. ${v.toFixed(1)}, ${n} dizi)`).join(', ');
-const gs=agg(m=>m.c.g.map(tur)),good=gs.filter(x=>x[2]>=2&&x[1]>=7.5).slice(0,5),poor=gs.filter(x=>x[2]>=2&&x[1]<7).slice(-3).reverse(),cs=agg(m=>country(m.c.c)).filter(x=>x[2]>=2).slice(0,4),ds=agg(m=>m.c.y?Math.floor(m.c.y/10)*10+"'lar":'').filter(x=>x[2]>=2).slice(0,3);
-const prof=[R.length?`- ${R.length} puanladığım dizi var, ortalamam ${(R.reduce((t,m)=>t+m.r,0)/R.length).toFixed(1)}/10.`:'',good.length?`- En yüksek puan verdiğim türler: ${fm(good)}.`:'',poor.length?`- Daha düşük puan verdiğim türler: ${fm(poor)}.`:'',cs.length?`- Ülkeler: ${fm(cs)}.`:'',ds.length?`- Dönemler: ${fm(ds)}.`:''].filter(Boolean).join('\n');
+const gs=agg(m=>m.c.g.map(tur)),mean=R.reduce((t,m)=>t+m.r,0)/(R.length||1),few=R.length<30?2:4,good=gs.filter(x=>x[2]>=few&&x[1]>=mean).slice(0,5),poor=gs.filter(x=>x[2]>=few&&x[1]<=mean-.3).slice(-3).reverse(),cs=agg(m=>country(m.c.c)).filter(x=>x[2]>=few).slice(0,4),ds=agg(m=>m.c.y?Math.floor(m.c.y/10)*10+"'lar":'').filter(x=>x[2]>=few).slice(0,3);
+const prof=[R.length?`- ${R.length} puanladığım dizi var, ortalamam ${mean.toFixed(1)}/10.`:'',good.length?`- En yüksek puan verdiğim türler: ${fm(good)}.`:'',poor.length?`- Daha düşük puan verdiğim türler: ${fm(poor)}.`:'',cs.length?`- Ülkeler: ${fm(cs)}.`:'',ds.length?`- Dönemler: ${fm(ds)}.`:''].filter(Boolean).join('\n');
 if(!list.length){$('#aiMsg').textContent='Seçtiğin zevk kaynağında henüz izlediğin yok; “Zevk kaynağı”nı değiştir.';return 0}
+const T=limits(R),long=list.length>40,hiA=R.filter(m=>m.r>=T.hi).sort(by),loA=R.filter(m=>m.r<=T.lo&&m.r<T.hi).sort((a,b)=>a.r-b.r),hi=long?taste(hiA,18,m=>m.r).sort(by):hiA,lo=long?taste(loA,9,m=>-m.r).sort((a,b)=>a.r-b.r):loA,un=long?taste(list.filter(m=>m.s==='d'&&m.r==null),18-hi.length,()=>0):list.filter(m=>m.s==='d'&&m.r==null),mid=long?[]:R.filter(m=>m.r<T.hi&&m.r>T.lo).sort(by),left=list.filter(m=>drop(m)&&![...hi,...lo,...mid].includes(m)),clue=$('#aiClue').checked&&list.some(drop),half=clue?taste(left,12,()=>0):long?[]:left,cur_=long?[]:list.filter(m=>m.s==='w'&&m.r==null),ids=new Set([hi,lo,un,mid,half,cur_].flat().map(m=>m.c.id)),two=hi.length+un.length>1;
 const no=Object.values(noGet()),other=Object.values(my).filter(m=>!ids.has(m.c.id)).map(m=>m.c.n),cats=sel.map(tur).join(', '),extra=$('#aiExtra').value.trim(),dis=$('#aiDis').value.trim(),n=+$('#aiN').value,rk=n>=10?2:1;
-const style={g:'Zevkime çok yakın, düşük riskli öneriler ver.',d:'Önerilerin çoğu zevkime çok yakın olsun, 2-3 tanesi zevkimi biraz genişletsin.',k:'Daha az bilinen, farklı ülke ve dönemlerden, zevkimi genişletecek öneriler ver; yine de beğenmediğim özelliklerden kaçın.'}[$('#aiS').value];
+const st=$('#aiS').value,far=st==='g'?0:st==='k'?Math.round((n-rk)/2):Math.round(n/5),mood=$('#aiMood').value,len=$('#aiLen').value,fame=$('#aiFame').value,clus=hi.length+un.length>5;
+const opt=[mood&&`Şu an istediğim ruh hâli: ${mood.toLocaleLowerCase('tr')}. Sevdiklerimden bu havaya uyanlara ağırlık ver.`,len&&`Uzunluk: ${[len.includes('k')&&'en fazla 2 sezon sürmüş',len.includes('b')&&'yayını bitmiş ve hikâyesi tamamlanmış'].filter(Boolean).join(', ')} yapımlar olsun.`,fame==='b'?'Bilinirlik: çok bilinen ve sevilen yapımları tercih et.':fame==='g'?'Bilinirlik: az bilinen, gözden kaçmış yapımları tercih et.':'',dis&&`Özellikle sevmediğim şeyler: ${dis}`,extra&&`Ek isteğim: ${extra}`].filter(Boolean).map(x=>'\n- '+x).join('');
 $('#aiText').value=`Sen deneyimli bir dizi küratörü ve zevk analistisin. Amacın bana popüler olduğu için değil, zevkime gerçekten uyduğu için dizi önermek. Beni hayal kırıklığına uğratacak bir öneri, hiç öneri yapmamaktan kötüdür.
 
 ## Verileri nasıl okuyacaksın
-Puanlar 10 üzerinden. 8 ve üstü: sevdim. 6 ile 7.5 arası: idare eder. 6 altı: beğenmedim. Yarım bıraktığım yapımlar nötrdür: bırakmış olmamı ne olumlu ne olumsuz say, puan verdiysem yalnızca puanıma bak. Puanı olan bir diziyi izlediğimi kabul et.
-${prof?`\n## Zevk özetim (otomatik hesaplandı${sel.length?`, yalnızca ${cats}`:''})\n${prof}\n`:''}${G('Çok sevdiklerim (8+)',R.filter(m=>m.r>=8).sort(by))}${G('İdare ettiklerim (6–7.5)',R.filter(m=>m.r>=6&&m.r<8).sort(by))}${G('Beğenmediklerim (6 altı)',R.filter(m=>m.r<6).sort(by))}${G('Yarım bıraktıklarım (puanlamadım, nötr)',list.filter(m=>drop(m)&&m.r==null),m=>m.p?` — S${m.p.s} B${m.p.e}'e kadar izledim`:'')}${G('Şu an izlediklerim (puanlamadım)',list.filter(m=>m.s==='w'&&m.r==null))}${G('İzlediğim ama puanlamadığım',list.filter(m=>m.s==='d'&&m.r==null))}${other.length?`\n## Listemde zaten var, bunları önerme\n${other.join(', ')}\n`:''}${no.length?`\n## İlgilenmediğimi söylediklerim, bunları da önerme\n${no.join(', ')}\n`:''}
+${R.length?`Puanlar 10 üzerinden.${T.own?` Benim ortalamam ${mean.toFixed(1)}, bu yüzden puanlarımı genel ölçülere göre değil kendi ortalamama göre oku.`:''} ${T.hi} ve üstü: çok sevdim. ${T.lo} ve altı: ${T.own?'diğerlerine göre az sevdim':'beğenmedim'}. Arası: ortalama buldum. `:''}${R.some(m=>m.r===10)?'10 verdiklerim en güçlü işarettir. ':''}${clue?`Yarım bıraktıklarım zayıf bir ipucudur. Puan verdiysem önce puanıma bak.${notes&&half.some(m=>m.n)?' Notum varsa bırakma nedenini ondan al, tahmin etme.':''} Olası nedeni tahmin edersen yalnızca birkaç yapımda tekrar edeni dikkate al ve analizde tahmin olduğunu belirt.`:'Yarım bıraktığım yapımlar nötrdür: bırakmış olmamı ne olumlu ne olumsuz say, puan verdiysem yalnızca puanıma bak.'}${prof?' Az sayıda yapıma dayanan ortalamalardan kesin sonuç çıkarma.':''}${long?`\nToplam ${list.length} yapım izledim. Aşağıdakiler zevkimi en iyi anlatan örnekler; zevkimi bunlardan ve özetten çıkar.`:''}
+${prof?`\n## Zevk özetim (${long?'bütün puanlarımdan':'otomatik'} hesaplandı${sel.length?`, yalnızca ${cats}`:''})\n${prof}\n`:''}${G('Çok sevdiklerim',hi)}${G('Ortalama bulduklarım',mid)}${G(T.own?'Az sevdiklerim':'Beğenmediklerim',lo)}${G(clue?'Yarım bıraktıklarım (zayıf ipucu)':'Yarım bıraktıklarım (puanlamadım, nötr)',half,m=>m.p?` — S${m.p.s} B${m.p.e}'e kadar izledim`:'')}${G('Şu an izlediklerim (puanlamadım)',cur_)}${G('İzlediğim ama puanlamadığım',un)}${other.length?`\n## Listemde zaten var, bunları önerme\nBu liste yalnızca tekrarı önlemek için; zevkim hakkında sonuç çıkarma.\n${other.join(', ')}\n`:''}${no.length?`\n## İlgilenmediğimi söylediklerim, bunları da önerme\n${no.join(', ')}\n`:''}
 ## İstediğim
 - Toplam ${n} yeni ${wD&&wA?'öneri yap (yaklaşık yarısı dizi, yarısı anime)':wA?'anime öner':'dizi öner'}. ${sel.length?`Yalnızca şu kategorilerden: ${cats}.`:'Kategori sınırı yok.'}
-- Tarz: ${style}${dis?`\n- Özellikle sevmediğim şeyler: ${dis}`:''}${extra?`\n- Ek isteğim: ${extra}`:''}
+- Dağılım: "Öneriler" içinde ${n-rk-far} çok yakın${far?` ve ${far} zevkimi genişleten`:''}, "Riskli ama denemeye değer" içinde ${rk} riskli yapım.
+- Çok yakın: sevdiklerimle birkaç somut ortak özelliği olan.${far?` Genişleten: sevdiğim özellikleri taşıyan ama az izlediğim bir türden, ülkeden veya dönemden gelen${st==='k'?'; bunlarda cesur ol':''}.`:''} Riskli: sevme ihtimalim yüksek ama belirli bir yönü ters gelebilecek.${opt}
 
 ## Bu sırayla çalış
-1. Sevdiklerimde ortak olan 5-6 özelliği çıkar (tempo, ton, anlatı yapısı, tema, karakter tipi, atmosfer). Beğenmediklerimdeki ortak özellikleri de çıkar. Yarım bıraktıklarımdan sonuç çıkarma.
-2. Aday dizileri bu analizle ele. Beğenmediğim dizilere benzeyen adayları ele.
-3. Kalanları bana uyum sırasına göre sırala.
+1. ${clus?'Çok sevdiklerimi tek kalıba sokma, 2-5 zevk kümesine ayır. Her kümenin':'Sevdiklerimin'} somut ortak özelliklerini çıkar (tempo, ton, anlatı yapısı, tema, karakter tipi, atmosfer). Az sevdiklerimde neyin eksik olduğuna veya rahatsız ettiğine bak; ortak bir neden yoksa zorla üretme.${clue?'':' Yarım bıraktıklarımdan sonuç çıkarma.'}
+2. Farklı ülke, dönem ve alt türlerden en az ${Math.max(30,n*3)} adaylık geniş bir havuz düşün. Havuzu cevaba yazma.
+3. Havuzu ele: listelerimde olanları, az sevdiklerime benzeyenleri, yalnızca türü tutanları ve bilgisinden emin olmadıklarını çıkar.
+4. Kalanlardan birbirinin benzeri olanların yalnızca en iyisini bırak, ${clus?`${mood?'istediğim ruh hâline uyan kümelere ağırlık ver':'öneriler farklı kümelere dağılsın'}, `:''}sonra bana uyum sırasına göre sırala.
+5. Cevabı yazmadan önce her öneriyi listelerimle tek tek karşılaştır; listede olanı başka bir adayla değiştir.
 
 ## Kurallar
-- Yukarıdaki hiçbir diziyi önerme; beğenmediğim dizilerin devamı, yan dizisi veya yeniden yapımını da önerme.
+- Yukarıdaki hiçbir yapımı önerme; az sevdiklerimin devamı, yan dizisi veya yeniden yapımını da önerme.
 ${wA?wD?'- Dizi önerileri yalnızca yabancı live-action olsun (Türk dizisi ve animasyon olmasın). Anime önerileri gerçek anime olsun, yetişkin (hentai) içerik olmasın. Her önerinin dizi mi anime mi olduğunu belirt.':'- Yalnızca anime öner; yetişkin (hentai) içerik olmasın.':'- Yalnızca yabancı live-action dizi öner: Türk dizisi, anime ve animasyon olmasın.'}${src==='d'&&wA?'\n- Anime önerilerini yukarıdaki dizi zevkime göre seç.':''}${src==='a'&&wD?'\n- Dizi önerilerini yukarıdaki anime zevkime göre seç.':''}
 - Yalnızca gerçekten var olan diziler öner. Emin olmadığın yıl, sezon sayısı veya konu bilgisini yazma; benzer adlı yapımları karıştırmamak için yılı belirt.
-- Sadece çok ünlü olduğu için öneri yapma. Her öneri analizine dayansın.
+- Sadece çok ünlü olduğu için öneri yapma. ${fame==='b'?'Yine de her öneri analizine dayansın.':long?'Çok izleyen biriyim, herkesin bildiği yapımları büyük olasılıkla biliyorum; onları yalnızca gerçekten en iyi uyumsa öner.':'Her öneri analizine dayansın.'}
+- ${two?'Her önerinin nedeninde yukarıda ayrıntısı verilen yapımlardan en az ikisini adıyla an ve':'Her önerinin nedeninde'} ortak yönü somut yaz. “Karanlık ve sürükleyici” gibi her diziye uyan sözler yeterli değil.
+- Uyum yüzdesi bir tahmindir, şişirme. Sevmeyebileceğim yönü benim puanlarıma göre yaz; yapım iptal edilip hikâyesi yarım kaldıysa bunu da orada belirt.
 
 ${(ask?aiFmt:aiPlain)(n-rk,rk,spareN(n))}`;
 $('#aiOut').hidden=false;$('[data-act=aicopy]').textContent='Kopyala';return 1}
-// Düz yazı cevabı okur. Kopyalarken kaybolan #, ** ve sıra numaraları sorun olmaz
-function aiText(t){const r={analiz:[],oneriler:[],riskli:[],yedek:[]};let k='oneriler',x=null,f='';
-for(const raw of t.split(/\r?\n/)){const bul=/^\s*[-*•]\s/.test(raw),l=raw.replace(/\*\*|__|`/g,'').replace(/^[\s>#*•-]+/,'').trim();if(!l){if(x?.[f])f='';continue}
-const h=l.length<50&&!/[(:]./.test(l)&&(/^(\d+[.)]\s*)?zevk analiz/i.test(l)?'analiz':/^(\d+[.)]\s*)?riskli/i.test(l)?'riskli':/^(\d+[.)]\s*)?yedek/i.test(l)?'yedek':/^(\d+[.)]\s*)?[öÖ]neri/.test(l)?'oneriler':'');if(h){k=h;x=null;f='';continue}
-if(k==='analiz'){if(bul||!/^\d+[.)]\s.+\(\d{4}/.test(l)){r.analiz.push(l);continue}k='oneriler'}
-const lab=l.match(/^(neden[^:]{0,20}|sevmeyebilece[^:]{0,20}|risk|uyum)\s*:\s*(.*)$/i),m=!lab&&l.match(/^(?:\d+[.)]\s*)?(.{1,90}?)\s*\(((?:19|20)\d{2})[^)]{0,12}\)\s*(?:$|[—–·:|-]\s*(.*)$)/);
-if(m){x={ad:m[1].replace(/^[*_"“]+|[*_"”]+$/g,''),yil:+m[2],tur:'dizi',neden:'',risk:''};r[k].push(x);f='';if(/anime/i.test(m[3]))x.tur='anime';const u=m[3]?.match(/%\s*(\d+)|(\d+)\s*%/);if(u)x.uyum=+(u[1]||u[2]);continue}
-if(!x)continue;const u=l.match(/uyum\D{0,4}(\d+)/i);
-if(u&&(!lab||/^uyum/i.test(l))&&l.length<120){x.uyum=+u[1];if(/anime/i.test(l))x.tur='anime';f='';continue}
-if(lab){f=/^neden/i.test(l)?'neden':'risk';x[f]=lab[2]}else if(/^(dizi|anime)\b/i.test(l)&&l.length<120&&!x.neden){if(/^anime/i.test(l))x.tur='anime'}else if(f)x[f]+=(x[f]?' ':'')+l}
-// Nedeni yazılmamış satır öneri değildir (ör. giriş cümlesinde geçen bir dizi)
-for(const q of['oneriler','riskli','yedek'])r[q]=r[q].filter(y=>y.neden);return r}
+// Sohbet cevabını okur: "Ad (yıl)" satırı yeni öneri başlatır. Görseller, bağlantılar, kaybolan # ve ** işaretleri sorun olmaz
+function aiText(t){const r={analiz:[],oneriler:[],riskli:[],yedek:[]};let k='oneriler',x=null,f='',cand='';
+t=t.replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]+)\]\((?:https?:|\/)[^)]*\)/g,'$1').replace(/https?:\/\/\S+/g,'').replace(/(\S[ \t*_]*)(?=(?:neden sev[^\s:?]*|uyum[^\s:%]*|sevmeyebilece[^\s:]*(?: yön[^\s:]*)?)[*_]*\s*[:?])/gi,'$1\n');
+const add=(ad,yil)=>{x={ad:ad.replace(/^[*_"“]+|[*_"”]+$/g,'').trim(),yil:+yil||0,tur:'dizi',neden:'',risk:'',alt:''};r[k].push(x);f='';cand=''},pct=l=>{const u=l.match(/%\s*(\d+)|(\d+)\s*%|uyum\D{0,4}(\d+)/i);if(u)x.uyum=+(u[1]||u[2]||u[3])};
+for(const raw of t.split(/\r?\n/)){const bul=/^\s*[-*•]\s/.test(raw),l=raw.replace(/\*\*|__|`/g,'').replace(/^[^\p{L}\p{N}"“(%]+/u,'').trim();if(!l){if(x?.[f])f='';continue}
+const b=l.replace(/^\d+[.)]\s*/,''),mark=/^\s*(#|\d+[.)]\s|\*\*[^*]+\*\*\s*$)/.test(raw),h=l.length<50&&!/[(:]./.test(l)&&(/^zevk (analiz|profil)/i.test(b)?'analiz':/^riskli/i.test(b)?'riskli':/^yedek/i.test(b)?'yedek':/^[öÖ]neri/.test(b)?'oneriler':'');if(h){k=h;x=null;f=cand='';continue}
+const lab=l.match(/^(neden sev[^\s:?]*|neden|uyum[^\s:%]*|sevmeyebilece[^:]{0,20}|risk)\s*(?:[:?]\s*(.*)|$)$/i),m=!lab&&b.match(/^(.{1,90}?)\s*\(((?:19|20)\d{2})[^)]{0,40}\)\s*(?:$|[—–·:|,-]\s*(.*)$)/);
+if(k==='analiz'){if(bul||!m&&!(mark&&/^\s*#/.test(raw))){r.analiz.push(l);continue}k='oneriler'}
+if(m){add(m[1],m[2]);if(/anime/i.test(m[3]))x.tur='anime';if(m[3])pct(m[3]);continue}
+const y=!lab&&cand&&l.length<120&&l.match(/^(?:yıl\s*:\s*)?\(?((?:19|20)\d{2})\b/i);if(y){add(cand,y[1]);if(/anime/i.test(l))x.tur='anime';pct(l);continue}
+if(lab&&cand&&(!x||x.neden))add(cand);
+if(lab){if(/^uyum/i.test(l)){if(x)pct(l);f='';continue}if(x){f=/^neden/i.test(l)?'neden':'risk';x[f]=lab[2]||''}continue}
+if(l.length<90&&(mark||!x||x.neden&&!f))cand=b;if(!x)continue;
+if(/uyum/i.test(l)&&/\d/.test(l)&&l.length<120){pct(l);if(/anime/i.test(l))x.tur='anime';f=''}else if(/^(dizi|anime|tür)(?!\p{L})/iu.test(l)&&l.length<120&&!x.neden){if(/anime/i.test(l))x.tur='anime'}else if(f)x[f]+=(x[f]?' ':'')+l;else if(!x.neden&&!mark)x.alt+=(x.alt?' ':'')+l}
+// Açıklaması ve uyumu olmayan satır öneri değildir (ör. giriş cümlesinde geçen bir dizi)
+for(const q of['oneriler','riskli','yedek'])r[q]=r[q].map(({alt,...y})=>({...y,neden:y.neden||alt})).filter(y=>y.neden||y.uyum!=null);return r}
 // Cevabı okur: düz yazı, kıvrık tırnak, fazladan virgül ve yarıda kesilmiş metin de kabul edilir
-function aiParse(t){t=String(t??'');const alt=[t,t.replace(/[“”„]/g,'"')].flatMap(x=>[x,x.replace(/,\s*([\]}])/g,'$1')]),js=x=>{try{return JSON.parse(x)}catch{}},cut=(x,a,b)=>x.slice(x.indexOf(a),x.lastIndexOf(b)+1);
+function aiParse(t){t=String(t??'');if(t.includes('Görsel adresi uydurma'))t=t.slice(t.lastIndexOf('Spoiler verme.')+14);const alt=[t,t.replace(/[“”„]/g,'"')].flatMap(x=>[x,x.replace(/,\s*([\]}])/g,'$1')]),js=x=>{try{return JSON.parse(x)}catch{}},cut=(x,a,b)=>x.slice(x.indexOf(a),x.lastIndexOf(b)+1);
 let o;for(const x of alt){o=js(cut(x,'{','}'))||js(cut(x,'[',']'));if(o)break}if(Array.isArray(o))o={oneriler:o};
 if(!o?.oneriler&&!o?.riskli&&!o?.yedek)for(const x of alt){const p={};x.split(/"(?=(?:analiz|oneriler|riskli|yedek)"\s*:)/).slice(1).forEach(q=>{const k=q.slice(0,q.indexOf('"'));p[k]=k==='analiz'?js(cut(q,'[',']')):(q.match(/\{[^{}]*\}/g)||[]).map(js)});if([p.oneriler,p.riskli,p.yedek].some(l=>l?.some(Boolean))){o=p;break}}
-if(![o?.oneriler,o?.riskli,o?.yedek].some(a=>Array.isArray(a)&&a.length))o=aiText(t);
+if(![o?.oneriler,o?.riskli,o?.yedek].some(a=>Array.isArray(a)&&a.some(x=>x?.ad)))o=aiText(t);
 const l=k=>(Array.isArray(o?.[k])?o[k]:[]).filter(x=>x&&typeof x.ad==='string'&&x.ad.trim()).map(x=>({...x,ad:x.ad.trim(),tur:/anime/i.test(x.tur)?'anime':'dizi'}));
 const r={analiz:(Array.isArray(o?.analiz)?o.analiz:[]).filter(x=>typeof x==='string'),oneriler:l('oneriler'),riskli:l('riskli'),yedek:l('yedek')};return r.oneriler.length+r.riskli.length+r.yedek.length?r:null}
 // Ekrandaki öneriler. Kaydedilmez: "Değiştir" ile giden yapım sonraki isteklerde yine önerilebilir
@@ -429,7 +438,7 @@ const prompt=$('#aiText').value,run=R_={};$('#aiOut').hidden=true;aiView('Yapay 
 try{const o=await aiFetch(prompt,pw);btn.disabled=false;if(R_===run)await aiShow(o,true,prompt,n)}
 catch(e){if(R_===run)$('#aiRes').innerHTML=`<p role="alert">${esc(aiErr(e))}</p>`}btn.disabled=false}
 // Yedekler bitince yeni yedek ister; yalnızca bu ekrandakilerin tekrarını önler
-async function aiMore(){const s=R_;if(!s?.ask||s.busy)return;s.busy=true;aiLeft(s);const p=s.prompt.slice(0,s.prompt.lastIndexOf(FMT)).replace(/- Toplam \d+ yeni/,'- Toplam 8 yeni')+`## Az önce önerdiklerin, bunları tekrar yazma\n${[...s.used.values()].join(', ')}\n\n`+aiFmt(0,0,8);
+async function aiMore(){const s=R_;if(!s?.ask||s.busy)return;s.busy=true;aiLeft(s);const p=s.prompt.slice(0,s.prompt.lastIndexOf(FMT)).replace(/- Toplam \d+ yeni/,'- Toplam 8 yeni').replace(/^- Dağılım:.*$/m,'- Dağılım: hepsi çok yakın olsun.')+`## Az önce önerdiklerin, bunları tekrar yazma\n${[...s.used.values()].join(', ')}\n\n`+aiFmt(0,0,8);
 try{const o=await aiFetch(p,sessionStorage.getItem('makhaiPw')||'');s.spare.push(...o.yedek,...o.oneriler,...o.riskli)}catch(e){if(R_===s)toast(aiErr(e))}s.busy=false;aiLeft(s)}
 async function aiCopy(){const t=$('#aiText');try{await navigator.clipboard.writeText(t.value)}catch{t.select();document.execCommand('copy')}$('[data-act=aicopy]').textContent='Kopyalandı ✓'}
 document.addEventListener('change',e=>{const t=e.target;if('all'in t.dataset){if(t.checked)document.querySelectorAll('[data-g]').forEach(x=>x.checked=false);else t.checked=!document.querySelector('[data-g]:checked')}else if('g'in t.dataset)$('[data-all]').checked=!document.querySelector('[data-g]:checked')});
